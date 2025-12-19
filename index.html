@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>MD5 Hacker Admin Mobile Animated</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{background:#000;color:#0ff;font-family:Consolas,monospace;font-size:10px;margin:0;padding:0;}
+header{position:sticky;top:0;padding:2px 0;text-align:center;background:#004466;color:#0f0;font-size:10px;}
+#menuBtn{position:absolute;right:2px;top:2px;cursor:pointer;z-index:10001;}
+#menuBtn div{line-height:2px;font-size:10px;font-weight:900;}
+.menu{position:fixed;top:0;right:-140px;width:120px;height:100%;background:#001a1a;padding:2px;transition:.3s;border-left:1px solid #0ff;z-index:10000;}
+.menu.show{right:0;}
+.menu div{padding:2px;margin:1px 0;border:1px solid #0ff;border-radius:3px;cursor:pointer;font-size:10px;transition:.3s;}
+.menu div:hover{background:#0ff;color:#000;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;z-index:9999;}
+.box{width:150px;margin:2px auto;padding:2px;border:1px solid #0ff;border-radius:4px;background:#002233;}
+.hidden{display:none;}
+input,button,select{width:100%;margin:1px 0;padding:1px;background:#001a33;color:#0ff;border:1px solid #0ff;border-radius:3px;font-size:10px;}
+button:hover{background:#0ff;color:#000;cursor:pointer;transition:.3s;}
+.log{max-height:50px;overflow:auto;font-size:9px;margin-top:1px;}
+.log div{padding:1px;margin:0;border-bottom:1px solid #0ff;transition:.3s;border-radius:2px;}
+.log div:hover{background:#0ff;color:#000;}
+.user-card{border:1px solid #0ff;padding:1px;margin:1px 0;border-radius:3px;display:flex;justify-content:space-between;align-items:center;font-size:10px;transition:.3s;}
+.user-card:hover{background:#0ff;color:#000;}
+.tai{font-weight:900;animation:glowTai 1.5s infinite alternate;}
+.xiu{font-weight:900;animation:glowXiu 1.5s infinite alternate;}
+@keyframes glowTai{0%{color:#00ff00;}50%{color:#00e5ff;}100%{color:#00ff00;}}
+@keyframes glowXiu{0%{color:#00e5ff;}50%{color:#00ff00;}100%{color:#00e5ff;}}
+</style>
+</head>
+<body>
+<header>
+MD5 Hacker Mobile
+<div id="menuBtn"><div>-</div><div>-</div><div>-</div></div>
+</header>
+
+<div class="menu" id="menu">
+  <div onclick="show('analyze')">Phân tích MD5</div>
+  <div onclick="show('history')">Lịch sử</div>
+  <div id="adminApproveBtn" class="hidden" onclick="show('approve')">Duyệt tài khoản</div>
+  <div onclick="logout()">Đăng xuất</div>
+</div>
+<div class="overlay" id="overlay"></div>
+
+<div class="box" id="loginBox">
+  <h3>Đăng nhập</h3>
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Đăng nhập</button>
+  <div style="font-size:8px;text-align:center;margin-top:1px;cursor:pointer;color:#0f0;" onclick="show('registerBox')">Đăng ký</div>
+</div>
+
+<div class="box hidden" id="registerBox">
+  <h4>Đăng ký</h4>
+  <input id="regUser" placeholder="Username">
+  <input id="regPass" type="password" placeholder="Password">
+  <button onclick="register()">Đăng ký</button>
+</div>
+
+<div class="box hidden" id="analyze">
+  <h4>Phân tích MD5</h4>
+  <input id="md5" placeholder="Nhập MD5 32 ký tự">
+  <button onclick="analyze()">Phân tích</button>
+  <div id="result" style="margin-top:2px;font-size:10px;"></div>
+</div>
+
+<div class="box hidden" id="history">
+  <h4>Lịch sử</h4>
+  <button onclick="clearHistory()">Xoá lịch sử</button>
+  <div id="logBox" class="log"></div>
+</div>
+
+<div class="box hidden" id="approve">
+  <h4>Duyệt tài khoản</h4>
+  <div id="pendingUsers" class="log"></div>
+</div>
+
+<script>
+let users=[{username:"admin",password:"admin123",role:"admin",approved:true}];
+let logList=[]; let curUser="";
+const menu=document.getElementById("menu");
+const overlay=document.getElementById("overlay");
+
+document.getElementById("menuBtn").onclick=()=>{menu.classList.toggle("show"); overlay.classList.toggle("show");};
+overlay.onclick=()=>{menu.classList.remove("show"); overlay.classList.remove("show");};
+function show(id){document.querySelectorAll('.box').forEach(b=>b.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); menu.classList.remove("show"); overlay.classList.remove("show");}
+
+function login(){
+  const u=document.getElementById("username").value.trim();
+  const p=document.getElementById("password").value.trim();
+  const user=users.find(x=>x.username===u && x.password===p);
+  if(!user){ alert("Sai tài khoản hoặc mật khẩu"); return; }
+  if(user.role==="user" && !user.approved){ alert("Chưa được admin duyệt"); return; }
+  curUser=user.username;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("analyze").classList.remove("hidden");
+  if(user.role==="admin"){document.getElementById("adminApproveBtn").classList.remove("hidden");}
+  renderLog();
+  renderPending();
+}
+
+function register(){
+  const u=document.getElementById("regUser").value.trim();
+  const p=document.getElementById("regPass").value.trim();
+  if(!u||!p){alert("Nhập đầy đủ"); return;}
+  if(users.find(x=>x.username===u)){alert("Username đã tồn tại"); return;}
+  users.push({username:u,password:p,role:"user",approved:false});
+  alert("Đăng ký thành công, chờ admin duyệt");
+  document.getElementById("registerBox").classList.add("hidden");
+}
+
+function analyze(){
+  const md5=document.getElementById("md5").value.trim().toLowerCase();
+  if(!/^[a-f0-9]{32}$/.test(md5)){ alert("MD5 không hợp lệ"); return; }
+  let bits="", sum=0;
+  for(let c of md5){ let b=parseInt(c,16); sum+=b; bits+=b.toString(2).padStart(4,"0");}
+
+  let ones=(bits.match(/1/g)||[]).length;
+  let zeros=128-ones;
+
+  let maxRun1=bits.match(/1+/g)?.map(s=>s.length).reduce((a,b)=>Math.max(a,b),0)||0;
+  let maxRun0=bits.match(/0+/g)?.map(s=>s.length).reduce((a,b)=>Math.max(a,b),0)||0;
+
+  let p1=ones/128, p0=zeros/128;
+  let entropy=-(p1*Math.log2(p1||1)+p0*Math.log2(p0||1)).toFixed(3);
+
+  let score=Math.round((1-Math.abs(ones-zeros)/128)*100);
+
+  let val = (ones > zeros && maxRun1 < 6) || (entropy>0.9) ? "TÀI" : "XỈU";
+
+  document.getElementById("result").innerHTML=
+    `Score: ${score}/100 | Entropy: ${entropy} | 1/0: ${ones}/${zeros} | Longest run: 1:${maxRun1},0:${maxRun0}<br>
+    Result: <span class="${val==='TÀI'?'tai':'xiu'}">${val}</span><br>Bits: ${bits}`;
+
+  logList.unshift(`<div>${new Date().toLocaleString()} - ${curUser}: ${md5} → ${val}</div>`);
+  renderLog();
+}
+
+function renderLog(){document.getElementById("logBox").innerHTML=logList.filter(l=>l.includes(curUser)).slice(0,50).join("");}
+function clearHistory(){logList=logList.filter(l=>!l.includes(curUser)); renderLog();}
+function logout(){location.reload();}
+
+function renderPending(){
+  const box=document.getElementById("pendingUsers"); box.innerHTML="";
+  users.filter(u=>u.role==="user" && !u.approved).forEach(u=>{
+    const div=document.createElement("div"); div.className="user-card";
+    div.innerHTML=`<span>${u.username}</span>`;
+    const approveBtn=document.createElement("button"); approveBtn.textContent="Duyệt";
+    approveBtn.onclick=()=>{u.approved=true; renderPending();};
+    const rejectBtn=document.createElement("button"); rejectBtn.textContent="Từ chối";
+    rejectBtn.onclick=()=>{users=users.filter(x=>x.username!==u.username); renderPending();};
+    div.appendChild(approveBtn); div.appendChild(rejectBtn); box.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>
